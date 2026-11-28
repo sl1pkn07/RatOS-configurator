@@ -35,13 +35,13 @@ export const DFUFlash: React.FC<DFUFlashProps> = (props) => {
 
 	const dfuError = error ? <ErrorMessage>{error.message}</ErrorMessage> : null;
 
-	const flashButtonTitle = isFlashing ? 'Flashing...' : dfuDetected ? 'Flash' : 'Waiting for DFU...';
+	const flashButtonTitle = isFlashing ? 'Flashing...' : dfuDetected ? 'Flash' : 'Waiting for DFU/BOOTSEL...';
 
 	const boardPathUri = 'boardPath=' + encodeURIComponent(props.board.path);
 
 	const instructions = props.board.dfu?.instructions.map((step, index) => <li key={index}>{step}</li>);
 
-	const detectionText = dfuDetected ? 'DFU device detected' : 'DFU not detected';
+	const detectionText = dfuDetected ? 'DFU/BOOTSEL device detected' : 'DFU/BOOTSEL not detected';
 	const jumperReminder =
 		dfuDetected && props.board.dfu?.hasBoot0Jumper ? (
 			<InfoMessage title="Reminder">Make sure to remove the BOOT0 jumper from the board before flashing.</InfoMessage>
@@ -49,7 +49,9 @@ export const DFUFlash: React.FC<DFUFlashProps> = (props) => {
 
 	return (
 		<div className="space-y-4">
-			<h3 className="text-xl font-medium text-zinc-900 dark:text-zinc-100">Flashing {props.board.name} via DFU</h3>
+			<h3 className="text-xl font-medium text-zinc-900 dark:text-zinc-100">
+				Flashing {props.board.name} via DFU/BOOTSEL
+			</h3>
 			{dfuError}
 			{}
 			<p className="mt-4 text-zinc-500 dark:text-zinc-400">Status: {detectionText}</p>
@@ -57,10 +59,10 @@ export const DFUFlash: React.FC<DFUFlashProps> = (props) => {
 			<Button variant="primary" disabled={!dfuDetected || isFlashing} onClick={startFlash}>
 				{flashButtonTitle}
 			</Button>
-			<h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">DFU Boot Instructions</h4>
+			<h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">DFU/BOOTSEL Boot Instructions</h4>
 			<div className="prose mt-4 text-base text-zinc-500 dark:text-zinc-400">
 				<ol className="mb-4 list-decimal pl-4">{instructions}</ol>
-				<img src={'/configure/api/dfu-image?' + boardPathUri} alt="DFU boot buttons and/or jumper visualization" />
+				<img src={'/configure/api/dfu-image?' + boardPathUri} alt="DFU/BOOTSEL boot buttons and/or jumper visualization" />
 			</div>
 		</div>
 	);

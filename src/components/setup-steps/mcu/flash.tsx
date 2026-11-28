@@ -42,6 +42,7 @@ export const MCUFlashing = (props: MCUStepScreenProps) => {
 			refetchOnWindowFocus: false,
 			refetchOnMount: false,
 			refetchOnReconnect: false,
+			retry: false,
 		},
 	);
 	const { data: klipperVersion } = trpc.klipperVersion.useQuery(undefined, {
@@ -64,7 +65,7 @@ export const MCUFlashing = (props: MCUStepScreenProps) => {
 	let rightButton: StepNavButton = {
 		onClick: props.nextScreen,
 		label: 'Next',
-		disabled: !boardDetected.data || forceReflash,
+		disabled: !boardDetected.data || forceReflash || boardVersion.isFetching,
 	};
 	let leftButton: StepNavButton = {
 		onClick: props.previousScreen,
@@ -147,7 +148,7 @@ export const MCUFlashing = (props: MCUStepScreenProps) => {
 			<Card className="flex flex-col justify-between">
 				<CardHeader>
 					<CardTitle className="flex items-center justify-between gap-2">
-						Manual flashing using DFU
+						Manual flashing using DFU/BOOTSEL
 						{!dfuStrategyEnabled ? (
 							<Badge color="yellow">Unavailable</Badge>
 						) : !pathStrategyEnabled && dfuStrategyEnabled ? (
@@ -155,8 +156,8 @@ export const MCUFlashing = (props: MCUStepScreenProps) => {
 						) : null}
 					</CardTitle>
 					<CardDescription>
-						Flash the board by manually placing a boot jumper or clicking boot and reset buttons on your board.
-						Instructions will be provided on the next page.
+						Flash the board by manually placing it in DFU or BOOTSEL mode. Instructions will be provided on the next
+						page.
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="text-right xl:text-left">
@@ -165,10 +166,10 @@ export const MCUFlashing = (props: MCUStepScreenProps) => {
 						onClick={() => setFlashStrategy('dfu')}
 						disabled={!dfuStrategyEnabled}
 						className="justify-endt"
-						title={dfuStrategyEnabled ? undefined : 'This board does not support DFU flashing.'}
+						title={dfuStrategyEnabled ? undefined : 'This board does not support DFU/BOOTSEL flashing.'}
 					>
 						<ToyBrick className="size-4" />
-						Flash manually via DFU
+						Flash manually via DFU/BOOTSEL
 					</Button>
 				</CardContent>
 			</Card>

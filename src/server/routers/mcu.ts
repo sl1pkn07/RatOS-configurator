@@ -35,6 +35,28 @@ const inputSchema = z.object({
 	controlboard: BoardID.optional(),
 });
 
+const countBootloaderDevices = async (deviceId: string) => {
+	const usbDevices = (await promisify(exec)('lsusb')).stdout;
+	return usbDevices.split('\n').filter((device) => device.split(/\s+/).includes(deviceId)).length;
+};
+
+const waitForBootloaderDevice = async (deviceId: string) => {
+	while (true) {
+		const detectedDeviceCount = await countBootloaderDevices(deviceId);
+		if (detectedDeviceCount > 1) {
+			throw new TRPCError({
+				code: 'PRECONDITION_FAILED',
+				message: 'Multiple bootloader devices detected, please disconnect the other devices.',
+			});
+		}
+		if (detectedDeviceCount === 1) {
+			return deviceId;
+		}
+
+		await new Promise((resolve) => setTimeout(resolve, 1000));
+	}
+};
+
 const detect = (board: Board, toolhead?: ToolheadHelper<any>) => {
 	return fs.existsSync(getBoardSerialPath(board, toolhead));
 };
@@ -301,7 +323,7 @@ export const mcuRouter = router({
 						scriptRoot,
 						'check-version.py',
 					)} ${getBoardSerialPath(ctx.board, ctx.toolhead)}`,
-					{ env: { KLIPPER_DIR: process.env.KLIPPER_DIR, NODE_ENV: process.env.NODE_ENV } },
+					{ env: { PATH: process.env.PATH, KLIPPER_DIR: process.env.KLIPPER_DIR, NODE_ENV: process.env.NODE_ENV } },
 				);
 			} catch (e) {
 				error = e;
@@ -309,8 +331,17 @@ export const mcuRouter = router({
 				await fetch('http://127.0.0.1:7125/machine/services/start?service=klipper', { method: 'POST' });
 			}
 			if (error) {
+				const commandOutput =
+					error != null && typeof error === 'object' && 'stdout' in error && typeof error.stdout === 'string'
+						? error.stdout
+						: '';
+				const commandError =
+					error != null && typeof error === 'object' && 'stderr' in error && typeof error.stderr === 'string'
+						? error.stderr
+						: '';
 				throw new TRPCError({
 					code: 'INTERNAL_SERVER_ERROR',
+					message: [commandOutput, commandError].filter(Boolean).join('\n') || 'Failed to check MCU version.',
 					cause: error,
 				});
 			}
@@ -514,14 +545,20 @@ export const mcuRouter = router({
 			boardRequired: true,
 		})
 		.query(async ({ ctx, input }) => {
-			const dfuDeviceCount = parseInt((await promisify(exec)('lsusb | grep "0483:df11" | wc -l')).stdout, 10);
-			if (dfuDeviceCount === 1) {
-				return true;
-			}
-			if (dfuDeviceCount > 1) {
+			if (ctx.board?.dfu == null) {
 				throw new TRPCError({
 					code: 'PRECONDITION_FAILED',
-					message: 'Multiple DFU devices detected, please disconnect the other devices.',
+					message: `${ctx.board?.name ?? 'Board'} does not support bootloader flashing.`,
+				});
+			}
+			const bootloaderDeviceCount = await countBootloaderDevices(ctx.board.dfu.flashDevice);
+			if (bootloaderDeviceCount === 1) {
+				return true;
+			}
+			if (bootloaderDeviceCount > 1) {
+				throw new TRPCError({
+					code: 'PRECONDITION_FAILED',
+					message: 'Multiple bootloader devices detected, please disconnect the other devices.',
 				});
 			}
 			return false;
@@ -549,10 +586,21 @@ export const mcuRouter = router({
 					cause: e,
 				});
 			}
+			const detectedDeviceId = await waitForBootloaderDevice(ctx.board.dfu.flashDevice);
 			try {
-				const flashResult = await runSudoScript('dfu-flash.sh', getBoardSerialPath(ctx.board, ctx.toolhead));
+				if (ctx.board.bootsel != null) {
+					const firmwarePath = path.join(serverSchema.parse(process.env).RATOS_DATA_DIR, ctx.board.firmwareBinaryName);
+					const flashResult = await runSudoScript('bootsel-flash.sh', ctx.board.bootsel.devicePath, firmwarePath);
+					return flashResult.stdout;
+				}
+				const flashResult = await runSudoScript(
+					'dfu-flash.sh',
+					getBoardSerialPath(ctx.board, ctx.toolhead),
+					detectedDeviceId,
+				);
 				return flashResult.stdout;
 			} catch (e) {
+				if (e instanceof TRPCError) throw e;
 				throw new TRPCError({
 					code: 'INTERNAL_SERVER_ERROR',
 					message: 'Failed to flash device',

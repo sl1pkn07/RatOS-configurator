@@ -55,6 +55,18 @@
 			"description": "Whether this controlboard is a toolboard",
 			"type": "boolean"
 		},
+		"bootsel": {
+			"description": "USB BOOTSEL mass-storage flashing details",
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"devicePath": {
+					"description": "Stable udev path to the BOOTSEL mass-storage partition",
+					"type": "string"
+				}
+			},
+			"required": ["devicePath"]
+		},
 		"isHost": {
 			"description": "Whether this is the host computer RatOS is running on (used for Pi)",
 			"type": "boolean"
@@ -477,20 +489,20 @@
 			"type": "number"
 		},
 		"dfu": {
-			"description": "DFU Flashing details",
+			"description": "Bootloader flashing details",
 			"type": "object",
 			"additionalProperties": false,
 			"properties": {
 				"dfuBootImage": {
-					"description": "Path to a picture for locating the buttons and/or jumpers required to boot into DFU mode",
+					"description": "Path to a picture for locating the buttons and/or jumpers required to enter bootloader mode",
 					"type": "string"
 				},
 				"flashDevice": {
-					"description": "A string containing the vendor and device id to use as the flash target, eg 0483:df11",
+					"description": "USB vendor and product ID exposed in bootloader mode, eg 0483:df11",
 					"type": "string"
 				},
 				"instructions": {
-					"description": "Instruction steps for how to boot into DFU mode",
+					"description": "Instruction steps for how to enter bootloader mode",
 					"type": "array",
 					"items": {
 						"type": "string"

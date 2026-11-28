@@ -9,14 +9,19 @@ SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
 source "$SCRIPT_DIR/common.sh"
 
 MCU=$1
+FLASH_DEVICE=$2
 if [ "$MCU" == "" ]; then
 	echo "ERROR: Please specify a device to flash"
+	exit
+fi
+if [ "$FLASH_DEVICE" == "" ]; then
+	echo "ERROR: Please specify the bootloader USB device ID"
 	exit
 fi
 pushd "${KLIPPER_DIR}" || exit
 service klipper stop
 echo "Flashing DFU device"
-make flash FLASH_DEVICE=0483:df11
+make flash FLASH_DEVICE="$FLASH_DEVICE"
 chown "${RATOS_USERNAME}":"${RATOS_USERGROUP}" -R "${KLIPPER_DIR}"
 sleep 5
 if [ -h "$MCU" ]; then

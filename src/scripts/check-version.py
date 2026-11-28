@@ -58,6 +58,8 @@ class MCUConfigError(VersionCheckError):
     pass
 
 class MCUConnection:
+    command_error = serialhdl.error
+
     def __init__(self, k_reactor, device, baud):
         self.reactor = k_reactor
         self.serial_device = device
@@ -71,6 +73,18 @@ class MCUConnection:
         self.enumerations = {}
         self.raw_dictionary = None
         self.proto_error = None
+
+    def get_serial(self):
+        return self._serial
+
+    def get_mcu(self):
+        return self
+
+    def get_printer(self):
+        return self
+
+    def is_fileoutput(self):
+        return False
 
     def connect(self):
         output("Connecting to MCU..")
@@ -131,7 +145,7 @@ class MCUConnection:
         for response in GET_CFG_RESPONSES:
             try:
                 get_cfg_cmd = mcu.CommandQueryWrapper(
-                    self._serial, GET_CFG_CMD, response)
+                    self, GET_CFG_CMD, response)
                 break
             except Exception as err:
                 # Raise an exception if we hit the end of the list.
