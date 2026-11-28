@@ -46,9 +46,9 @@ def translate_serial_to_tty(device):
 # MCU Command Constants
 RESET_CMD = "reset"
 GET_CFG_CMD = "get_config"
-GET_CFG_RESPONSES = ( # Supported responses (sorted by newer revisions first).
-    "config is_config=%c crc=%u is_shutdown=%c move_count=%hu", # d4aee4f
-    "config is_config=%c crc=%u move_count=%hu is_shutdown=%c"  # Original
+GET_CFG_RESPONSES = (
+    "config is_config=%c crc=%u is_shutdown=%c move_count=%hu",
+    "config is_config=%c crc=%u move_count=%hu is_shutdown=%c"
 )
 
 class VersionCheckError(Exception):
@@ -76,6 +76,21 @@ class MCUConnection:
 
     def get_serial(self):
         return self._serial
+
+    def get_msgparser(self):
+        return self._serial.get_msgparser()
+
+    def get_default_command_queue(self):
+        return self._serial.get_default_command_queue()
+
+    def register_response(self, callback, name, oid=None):
+        return self._serial.register_response(callback, name, oid)
+
+    def raw_send(self, cmd, minclock, reqclock, cmd_queue):
+        return self._serial.raw_send(cmd, minclock, reqclock, cmd_queue)
+
+    def raw_send_wait_ack(self, cmd, minclock, reqclock, cmd_queue):
+        return self._serial.raw_send_wait_ack(cmd, minclock, reqclock, cmd_queue)
 
     def get_mcu(self):
         return self
@@ -141,17 +156,15 @@ class MCUConnection:
         self.connected = False
 
     def get_mcu_config(self):
-        # Iterate through backwards compatible response strings
-        for response in GET_CFG_RESPONSES:
-            try:
-                get_cfg_cmd = mcu.CommandQueryWrapper(
-                    self, GET_CFG_CMD, response)
-                break
-            except Exception as err:
-                # Raise an exception if we hit the end of the list.
-                if response == GET_CFG_RESPONSES[-1]:
-                    raise err
-                output("Trying fallback...")
+        msgparser = self._serial.get_msgparser()
+        available_formats = {message[2] for message in msgparser.get_messages()}
+        response = next(
+            (response for response in GET_CFG_RESPONSES if response in available_formats),
+            None)
+        if response is None:
+            raise MCUConfigError(
+                "Unsupported get_config response format from MCU")
+        get_cfg_cmd = mcu.CommandQueryWrapper(self, GET_CFG_CMD, response)
         return get_cfg_cmd.send()
 
     def check_need_restart(self):
@@ -173,12 +186,29 @@ class MCUConnection:
 class VersionCheck:
     def __init__(self, args):
         self.board_config = args
-        if not os.path.exists(args['device']):
-            raise VersionCheckError("No device found at '%s'" % (args['device'],))
         tty_name, dev_by_path = translate_serial_to_tty(args['device'])
         self.device_path = dev_by_path
         self.baud_rate = 250000
         self.mcu_conn = None
+
+    def _wait_for_device(self):
+        if os.path.exists(self.device_path):
+            return
+
+        output("Waiting for device to enumerate...")
+        wait_left = 30
+        while wait_left:
+            time.sleep(1.)
+            output(".")
+            if os.path.exists(self.device_path):
+                output_line("Done")
+                return
+            wait_left -= 1
+
+        output_line("Error")
+        raise VersionCheckError(
+            "No device found at '%s' after waiting for it to enumerate"
+            % (self.device_path,))
 
     def _wait_for_reconnect(self):
         output("Waiting for device to reconnect...")
@@ -236,6 +266,7 @@ class VersionCheck:
             self.mcu_conn = k_reactor = None
 
     def run(self):
+        self._wait_for_device()
         self.run_reactor_task(self.run_reset_verify)
         self._wait_for_reconnect()
         self.run_reactor_task(self.run_get_version)

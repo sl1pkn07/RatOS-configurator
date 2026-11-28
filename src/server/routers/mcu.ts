@@ -590,7 +590,12 @@ export const mcuRouter = router({
 			try {
 				if (ctx.board.bootsel != null) {
 					const firmwarePath = path.join(serverSchema.parse(process.env).RATOS_DATA_DIR, ctx.board.firmwareBinaryName);
-					const flashResult = await runSudoScript('bootsel-flash.sh', ctx.board.bootsel.devicePath, firmwarePath);
+					const flashResult = await runSudoScript(
+						'bootsel-flash.sh',
+						ctx.board.bootsel.devicePath,
+						firmwarePath,
+						detectedDeviceId,
+					);
 					return flashResult.stdout;
 				}
 				const flashResult = await runSudoScript(
@@ -603,7 +608,7 @@ export const mcuRouter = router({
 				if (e instanceof TRPCError) throw e;
 				throw new TRPCError({
 					code: 'INTERNAL_SERVER_ERROR',
-					message: 'Failed to flash device',
+					message: `Failed to flash device: ${e instanceof Error ? e.message : String(e)}`,
 					cause: e,
 				});
 			}

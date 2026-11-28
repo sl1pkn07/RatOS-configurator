@@ -1,5 +1,5 @@
 # .github/workflows/publish.yml
-name: Publish to staging/v2.1.x-deployment-2
+name: Publish to v2.1.x-deployment
 on:
   workflow_run:
     workflows: ["CI"] # runs after CI workflow
@@ -15,6 +15,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     name: Build and Push
+    permissions:
+      contents: write
     steps:
       - if: github.event.workflow_run.conclusion != 'success'
         run: |
@@ -24,7 +26,7 @@ jobs:
         id: variables
         shell: bash
         run: |
-          echo "target-branch=staging/v2.1.x-deployment-2" >> "$GITHUB_OUTPUT"
+          echo "target-branch=v2.1.x-deployment" >> "$GITHUB_OUTPUT"
           echo "src-branch=v2.1.x" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v3

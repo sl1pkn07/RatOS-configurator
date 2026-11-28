@@ -2,6 +2,7 @@ import { CheckCircleIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { Fragment, useCallback, useState } from 'react';
 import { trpc } from '@/helpers/trpc';
 import { Button } from '@/components/common/button';
+import { ErrorMessage } from '@/components/common/error-message';
 import { MutationStatus } from '@/components/common/mutation-status';
 import { InfoMessage } from '@/components/common/info-message';
 import { Spinner } from '@/components/common/spinner';
@@ -88,6 +89,7 @@ export const MCUFlashing = (props: MCUStepScreenProps) => {
 					Klipper doesn't seem to be running on your board, which may indicate faulty firmware or a faulty board. Try
 					hitting the reset button on your board, and click "Check Again" below.
 				</p>
+				<ErrorMessage title="Version check failed">{boardVersion.error.message}</ErrorMessage>
 				<p>If it keeps failing, please check your board and try flashing it again.</p>
 				<p className="flex justify-start gap-4">
 					<Button variant="indeterminate" onClick={recheck}>

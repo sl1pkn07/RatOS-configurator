@@ -342,7 +342,7 @@ export const Board = z
 		name: z.string(),
 		manufacturer: z.string(),
 		firmwareBinaryName: z.string(),
-		bootsel: z.object({devicePath: z.string(),}).optional(),
+		bootsel: z.object({ devicePath: z.string() }).optional(),
 		compileScript: z.string(),
 		flashScript: z.string().optional(),
 		flashInstructions: z.string().optional(),

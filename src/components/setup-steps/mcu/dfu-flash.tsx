@@ -34,6 +34,7 @@ export const DFUFlash: React.FC<DFUFlashProps> = (props) => {
 	}, [flashDfuMutation, props.board.path, props.toolhead]);
 
 	const dfuError = error ? <ErrorMessage>{error.message}</ErrorMessage> : null;
+	const flashError = flashDfuMutation.error ? <ErrorMessage>{flashDfuMutation.error.message}</ErrorMessage> : null;
 
 	const flashButtonTitle = isFlashing ? 'Flashing...' : dfuDetected ? 'Flash' : 'Waiting for DFU/BOOTSEL...';
 
@@ -59,10 +60,14 @@ export const DFUFlash: React.FC<DFUFlashProps> = (props) => {
 			<Button variant="primary" disabled={!dfuDetected || isFlashing} onClick={startFlash}>
 				{flashButtonTitle}
 			</Button>
+			{flashError}
 			<h4 className="text-sm font-medium text-zinc-900 dark:text-zinc-100">DFU/BOOTSEL Boot Instructions</h4>
 			<div className="prose mt-4 text-base text-zinc-500 dark:text-zinc-400">
 				<ol className="mb-4 list-decimal pl-4">{instructions}</ol>
-				<img src={'/configure/api/dfu-image?' + boardPathUri} alt="DFU/BOOTSEL boot buttons and/or jumper visualization" />
+				<img
+					src={'/configure/api/dfu-image?' + boardPathUri}
+					alt="DFU/BOOTSEL boot buttons and/or jumper visualization"
+				/>
 			</div>
 		</div>
 	);

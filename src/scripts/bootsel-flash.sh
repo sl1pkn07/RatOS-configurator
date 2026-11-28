@@ -2,6 +2,7 @@
 
 MCU=$1
 FIRMWARE=$2
+FLASH_DEVICE=$3
 
 if [ "$EUID" -ne 0 ]; then
 	echo "ERROR: Please run as root"
@@ -9,11 +10,15 @@ if [ "$EUID" -ne 0 ]; then
 fi
 
 SCRIPT_DIR=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
-# shellcheck source=../configuration/scripts/ratos-common.sh
+# shellcheck source=src/scripts/common.sh
 source "$SCRIPT_DIR/common.sh"
 
-if [ -z "$MCU" ] || [ -z "$FIRMWARE" ]; then
-	echo "ERROR: Please specify the BOOTSEL storage device and firmware file"
+if [ -z "$MCU" ] || [ -z "$FIRMWARE" ] || [ -z "$FLASH_DEVICE" ]; then
+	echo "ERROR: Please specify the BOOTSEL device, firmware file, and USB device ID"
+	exit 1
+fi
+if [[ ! "$FLASH_DEVICE" =~ ^[[:xdigit:]]{4}:[[:xdigit:]]{4}$ ]]; then
+	echo "ERROR: Invalid USB device ID $FLASH_DEVICE"
 	exit 1
 fi
 if [ ! -e "$MCU" ]; then
@@ -25,9 +30,13 @@ if [ ! -f "$FIRMWARE" ]; then
 	exit 1
 fi
 
-MCU_DEVICE=$(readlink -f "$MCU")
-if [ -z "$MCU_DEVICE" ]; then
-	echo "ERROR: Could not resolve MCU device $MCU"
+KLIPPER_FIRMWARE="$KLIPPER_DIR/out/klipper.uf2"
+if [ ! -f "$KLIPPER_FIRMWARE" ]; then
+	echo "ERROR: Compiled Klipper firmware $KLIPPER_FIRMWARE does not exist"
+	exit 1
+fi
+if ! cmp -s "$FIRMWARE" "$KLIPPER_FIRMWARE"; then
+	echo "ERROR: Firmware file $FIRMWARE does not match the compiled Klipper output"
 	exit 1
 fi
 
@@ -44,30 +53,10 @@ restore_klipper() {
 	fi
 }
 trap restore_klipper EXIT
-mounted_device=""
-mountpoint=""
 
-mounted_device=$MCU_DEVICE
-if ! udisksctl mount -b "$mounted_device" -o sync; then
-	echo "ERROR: Could not mount the BOOTSEL storage device"
-	exit 1
-fi
-mountpoint=$(findmnt -rn -S "$mounted_device" -o TARGET | head -n 1)
-if [ -z "$mountpoint" ]; then
-	echo "ERROR: Could not find the BOOTSEL storage mount point"
-	udisksctl unmount -b "$mounted_device" || true
+if ! make -C "$KLIPPER_DIR" flash "FLASH_DEVICE=$FLASH_DEVICE" NOSUDO=y; then
+	echo "ERROR: Klipper's native USB flasher failed"
 	exit 1
 fi
 
-if ! cp "$FIRMWARE" "$mountpoint/"; then
-	echo "ERROR: Could not copy firmware to BOOTSEL storage"
-	udisksctl unmount -b "$mounted_device" || true
-	exit 1
-fi
-
-sync
-udisksctl unmount -b "$mounted_device" || {
-	echo "ERROR: Could not safely unmount BOOTSEL storage"
-	exit 1
-}
 echo "Flashing successful."

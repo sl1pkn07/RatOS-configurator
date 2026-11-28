@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, afterAll, vi } from 'vitest';
 import { readFile, writeFile, mkdir, rm } from 'fs/promises';
 import { existsSync } from 'fs';
 import path from 'path';
@@ -13,18 +13,23 @@ import {
 } from '@/server/routers/update-logs';
 
 // Test environment setup - relies on test-setup.ts and .env.test.local
-const TEST_LOG_DIR = path.join(tmpdir(), 'ratos-test-logs');
+const TEST_LOG_DIR = path.join(tmpdir(), `ratos-test-logs-${process.pid}`);
 const TEST_LOG_FILE = path.join(TEST_LOG_DIR, 'ratos-update.log');
+
+beforeEach(async () => {
+	await mkdir(TEST_LOG_DIR, { recursive: true });
+});
+
+afterAll(async () => {
+	if (existsSync(TEST_LOG_DIR)) {
+		await rm(TEST_LOG_DIR, { recursive: true, force: true });
+	}
+});
 
 describe('Update Logs System', () => {
 	let originalLogFile: string | undefined;
 
 	beforeEach(async () => {
-		// Create test directory
-		if (!existsSync(TEST_LOG_DIR)) {
-			await mkdir(TEST_LOG_DIR, { recursive: true });
-		}
-
 		// Override LOG_FILE for tests to use our test file
 		originalLogFile = process.env.LOG_FILE;
 		process.env.LOG_FILE = TEST_LOG_FILE;
@@ -38,10 +43,6 @@ describe('Update Logs System', () => {
 			process.env.LOG_FILE = undefined;
 		}
 
-		// Clean up test directory
-		if (existsSync(TEST_LOG_DIR)) {
-			await rm(TEST_LOG_DIR, { recursive: true, force: true });
-		}
 	});
 
 	describe('Log File Parsing', () => {
