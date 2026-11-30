@@ -293,6 +293,9 @@ importers:
       react-dom:
         specifier: 18.2.0
         version: 18.2.0(react@18.2.0)
+      react-error-boundary:
+        specifier: ^6.0.0
+        version: 6.0.0(react@18.2.0)
       react-hook-form:
         specifier: ^7.51.2
         version: 7.51.2(react@18.2.0)
@@ -327,17 +330,20 @@ importers:
         specifier: ^7.8.1
         version: 7.8.1
       scichart:
-        specifier: ~4.0.933
-        version: 4.0.933
+        specifier: ~5.2.69
+        version: 5.2.69
       scichart-react:
         specifier: ~1.0.0
-        version: 1.0.0(react@18.2.0)(scichart@4.0.933)
+        version: 1.0.0(react@18.2.0)(scichart@5.2.69)
       screenfull:
         specifier: ^6.0.2
         version: 6.0.2
       semver:
         specifier: ^7.6.3
         version: 7.6.3
+      server-only:
+        specifier: ^0.0.1
+        version: 0.0.1
       sonner:
         specifier: ^1.4.41
         version: 1.4.41(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -4484,6 +4490,11 @@ packages:
     peerDependencies:
       react: ^18.2.0
 
+  react-error-boundary@6.0.0:
+    resolution: {integrity: sha512-gdlJjD7NWr0IfkPlaREN2d9uUZUlksrfOx7SX62VRerwXbMY6ftGCIZua1VG1aXFNOimhISsTq+Owp725b9SiA==}
+    peerDependencies:
+      react: '>=16.13.1'
+
   react-hook-form@7.51.2:
     resolution: {integrity: sha512-y++lwaWjtzDt/XNnyGDQy6goHskFualmDlf+jzEZvjvz6KWDf7EboL7pUvRCzPTJd0EOPpdekYaQLEvvG6m6HA==}
     engines: {node: '>=12.22.0'}
@@ -4729,8 +4740,9 @@ packages:
       react: '>=16.8.0'
       scichart: '>=4.0.828'
 
-  scichart@4.0.933:
-    resolution: {integrity: sha512-GrJjOMUtiJNjbF0BIloVOIOi8Y3h7uAoSeIJ9HmQnicFhlzH7QzD+EkDv5XXFgSMAbxtIQQqpw3r4Dxoo0uLsg==}
+  scichart@5.2.69:
+    resolution: {integrity: sha512-9nJDoYhGNAumsqB4wcplpzRkA//3uQqCI7e92vBRorwm4vpZMSWG1bf1lFxqr9+Q2OSi160yQsRUIUwY/0pROw==}
+    engines: {node: '>=22'}
 
   screenfull@6.0.2:
     resolution: {integrity: sha512-AQdy8s4WhNvUZ6P8F6PB21tSPIYKniic+Ogx0AacBMjKP1GUHN2E9URxQHtCusiwxudnCKkdy4GrHXPPJSkCCw==}
@@ -4750,6 +4762,9 @@ packages:
     resolution: {integrity: sha512-oVekP1cKtI+CTDvHWYFUcMtsK/00wmAEfyqKfNdARm8u1wNVhSgaX7A8d4UuIlUI5e84iEwOhs7ZPYRmzU9U6A==}
     engines: {node: '>=10'}
     hasBin: true
+
+  server-only@0.0.1:
+    resolution: {integrity: sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA==}
 
   set-function-length@1.1.1:
     resolution: {integrity: sha512-VoaqjbBJKiWtg4yRcKBQ7g7wnGnLV3M8oLvVWwOk2PdYY6PEFegR1vezXR0tw6fZGF9csVakIRjrJiy2veSBFQ==}
@@ -9739,6 +9754,11 @@ snapshots:
       react: 18.2.0
       scheduler: 0.23.0
 
+  react-error-boundary@6.0.0(react@18.2.0):
+    dependencies:
+      '@babel/runtime': 7.24.5
+      react: 18.2.0
+
   react-hook-form@7.51.2(react@18.2.0):
     dependencies:
       react: 18.2.0
@@ -9995,12 +10015,12 @@ snapshots:
     dependencies:
       loose-envify: 1.4.0
 
-  scichart-react@1.0.0(react@18.2.0)(scichart@4.0.933):
+  scichart-react@1.0.0(react@18.2.0)(scichart@5.2.69):
     dependencies:
       react: 18.2.0
-      scichart: 4.0.933
+      scichart: 5.2.69
 
-  scichart@4.0.933: {}
+  scichart@5.2.69: {}
 
   screenfull@6.0.2: {}
 
@@ -10011,6 +10031,8 @@ snapshots:
   semver@6.3.1: {}
 
   semver@7.6.3: {}
+
+  server-only@0.0.1: {}
 
   set-function-length@1.1.1:
     dependencies:
