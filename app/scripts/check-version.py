@@ -77,6 +77,9 @@ class MCUConnection:
     def get_serial(self):
         return self._serial
 
+    def get_msgparser(self):
+        return self._serial.get_msgparser()
+
     def get_mcu(self):
         return self
 
