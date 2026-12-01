@@ -46,9 +46,9 @@ def translate_serial_to_tty(device):
 # MCU Command Constants
 RESET_CMD = "reset"
 GET_CFG_CMD = "get_config"
-GET_CFG_RESPONSES = ( # Supported responses (sorted by newer revisions first).
-    "config is_config=%c crc=%u is_shutdown=%c move_count=%hu", # d4aee4f
-    "config is_config=%c crc=%u move_count=%hu is_shutdown=%c"  # Original
+GET_CFG_RESPONSES = (
+    "config is_config=%c crc=%u is_shutdown=%c move_count=%hu",
+    "config is_config=%c crc=%u move_count=%hu is_shutdown=%c"
 )
 
 class VersionCheckError(Exception):
@@ -144,17 +144,15 @@ class MCUConnection:
         self.connected = False
 
     def get_mcu_config(self):
-        # Iterate through backwards compatible response strings
-        for response in GET_CFG_RESPONSES:
-            try:
-                get_cfg_cmd = mcu.CommandQueryWrapper(
-                    self, GET_CFG_CMD, response)
-                break
-            except Exception as err:
-                # Raise an exception if we hit the end of the list.
-                if response == GET_CFG_RESPONSES[-1]:
-                    raise err
-                output("Trying fallback...")
+        msgparser = self._serial.get_msgparser()
+        available_formats = {message[2] for message in msgparser.get_messages()}
+        response = next(
+            (response for response in GET_CFG_RESPONSES if response in available_formats),
+            None)
+        if response is None:
+            raise MCUConfigError(
+                "Unsupported get_config response format from MCU")
+        get_cfg_cmd = mcu.CommandQueryWrapper(self, GET_CFG_CMD, response)
         return get_cfg_cmd.send()
 
     def check_need_restart(self):

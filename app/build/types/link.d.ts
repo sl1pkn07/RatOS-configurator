@@ -38,11 +38,11 @@ declare namespace __next_route_internal_types__ {
     | `/`
     | `/calibration`
     | `/motion`
+    | `/update-logs`
     | `/toolhead`
     | `/wizard`
-    | `/update-logs`
-    | `/analysis/macros/new`
     | `/analysis/macros`
+    | `/analysis/macros/new`
     | `/analysis`
   type DynamicRoutes<T extends string = string> = 
     | `/api/trpc/${SafeSlug<T>}`
