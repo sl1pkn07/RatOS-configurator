@@ -33,16 +33,16 @@ declare namespace __next_route_internal_types__ {
     | `/api/download-firmware`
     | `/api/mcu-image`
     | `/api/printer-image`
-    | `/api/update-logs/download`
     | `/api/update-logs/generate-test-data`
+    | `/api/update-logs/download`
     | `/`
     | `/calibration`
     | `/motion`
-    | `/update-logs`
     | `/toolhead`
     | `/wizard`
-    | `/analysis/macros`
+    | `/update-logs`
     | `/analysis`
+    | `/analysis/macros`
     | `/analysis/macros/new`
   type DynamicRoutes<T extends string = string> = 
     | `/api/trpc/${SafeSlug<T>}`
