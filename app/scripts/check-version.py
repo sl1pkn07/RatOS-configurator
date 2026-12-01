@@ -80,6 +80,18 @@ class MCUConnection:
     def get_msgparser(self):
         return self._serial.get_msgparser()
 
+    def get_default_command_queue(self):
+        return self._serial.get_default_command_queue()
+
+    def register_response(self, callback, name, oid=None):
+        return self._serial.register_response(callback, name, oid)
+
+    def raw_send(self, cmd, minclock, reqclock, cmd_queue):
+        return self._serial.raw_send(cmd, minclock, reqclock, cmd_queue)
+
+    def raw_send_wait_ack(self, cmd, minclock, reqclock, cmd_queue):
+        return self._serial.raw_send_wait_ack(cmd, minclock, reqclock, cmd_queue)
+
     def get_mcu(self):
         return self
 
