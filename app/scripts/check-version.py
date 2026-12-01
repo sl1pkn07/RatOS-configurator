@@ -174,12 +174,29 @@ class MCUConnection:
 class VersionCheck:
     def __init__(self, args):
         self.board_config = args
-        if not os.path.exists(args['device']):
-            raise VersionCheckError("No device found at '%s'" % (args['device'],))
         tty_name, dev_by_path = translate_serial_to_tty(args['device'])
         self.device_path = dev_by_path
         self.baud_rate = 250000
         self.mcu_conn = None
+
+    def _wait_for_device(self):
+        if os.path.exists(self.device_path):
+            return
+
+        output("Waiting for device to enumerate...")
+        wait_left = 30
+        while wait_left:
+            time.sleep(1.)
+            output(".")
+            if os.path.exists(self.device_path):
+                output_line("Done")
+                return
+            wait_left -= 1
+
+        output_line("Error")
+        raise VersionCheckError(
+            "No device found at '%s' after waiting for it to enumerate"
+            % (self.device_path,))
 
     def _wait_for_reconnect(self):
         output("Waiting for device to reconnect...")
@@ -237,6 +254,7 @@ class VersionCheck:
             self.mcu_conn = k_reactor = None
 
     def run(self):
+        self._wait_for_device()
         self.run_reactor_task(self.run_reset_verify)
         self._wait_for_reconnect()
         self.run_reactor_task(self.run_get_version)
